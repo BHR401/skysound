@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkySound 1.0 - Nghe & Đăng Nhạc WAV</title>
+  <style>
+    :root {
+      --bg-main: #ffffff;
+      --bg-soft: #f4f9ff;
+      --bg-card: #ffffff;
+      --border-blue: #2589ff;
+      --border-blue-soft: #b8daff;
+      --primary: #0d74e7;
+      --primary-hover: #095bc0;
+      --primary-light: #e6f2ff;
+      --text-main: #0f2540;
+      --text-sub: #526b8a;
+      --danger: #d92d20;
+      --danger-hover: #b42318;
+      --danger-bg: #fef3f2;
+      --success: #067647;
+      --success-bg: #ecfdf3;
+      --shadow-sm: 0 2px 10px rgba(13, 116, 231, 0.08);
+      --shadow-md: 0 8px 24px rgba(13, 116, 231, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 118px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border-blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      border: 2px solid var(--border-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .brand-text h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.3px;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 230px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-blue);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 137, 255, 0.18);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid var(--border-blue);
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--bg-main);
+      color: var(--primary);
+      border: 2px solid var(--border-blue);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--primary-light);
+    }
+
+    .btn-danger-outline {
+      background: var(--bg-main);
+      color: var(--danger);
+      border: 2px solid #fda29b;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    .status-banner {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border-blue);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .dot.live {
+      background: var(--success);
+      box-shadow: 0 0 0 4px rgba(6, 118, 71, 0.15);
+    }
+
+    .dot.error {
+      background: var(--danger);
+    }
+
+    .upload-panel {
+      background: var(--bg-main);
+      border: 2px solid var(--border-blue);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+
+    .upload-panel.active {
+      display: block;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1.5px solid var(--border-blue-soft);
+    }
+
+    .panel-header h2 {
+      font-size: 19px;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--bg-soft);
+      color: var(--primary);
+      border: 1.5px solid var(--border-blue);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label.field-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    label.field-label span.req {
+      color: var(--danger);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-blue);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 137, 255, 0.16);
+    }
+
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+    }
+
+    .nct-helper-box {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border-blue);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nct-helper-text {
+      font-size: 13px;
+      color: var(--text-main);
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .nct-helper-text a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .file-buttons-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .picker-box {
+      border: 2px dashed var(--border-blue);
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .picker-box:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .picker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .picker-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .picker-meta {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      word-break: break-word;
+    }
+
+    .cover-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .cover-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--border-blue);
+      background: var(--bg-main);
+      display: none;
+    }
+
+    .cover-preview.show {
+      display: block;
+    }
+
+    .wav-preview-audio {
+      width: 100%;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .wav-preview-audio.show {
+      display: block;
+    }
+
+    .alert-box {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .alert-box.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid #fda29b;
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1.5px solid #6ce9a6;
+    }
+
+    .publish-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--border-blue-soft);
+    }
+
+    .note-small {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      max-width: 680px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      border-left: 4px solid var(--border-blue);
+      padding-left: 12px;
+    }
+
+    .count-pill {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1.5px solid var(--border-blue);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 18px;
+    }
+
+    .song-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-blue);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .song-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .song-card.playing {
+      background: var(--bg-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 116, 231, 0.16);
+    }
+
+    .song-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .song-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid var(--border-blue);
+      background: var(--primary-light);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .song-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .song-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-artist {
+      font-size: 13.5px;
+      color: var(--primary);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--border-blue-soft);
+    }
+
+    .song-lyrics-preview {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      background: var(--bg-soft);
+      border: 1px solid var(--border-blue-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+      max-height: 64px;
+      overflow: hidden;
+      white-space: pre-line;
+    }
+
+    .song-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .song-actions .btn {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .song-actions .play-song-btn {
+      flex: 1.3;
+    }
+
+    .song-actions .view-lyrics-btn {
+      flex: 1;
+    }
+
+    .song-actions .delete-song-btn {
+      flex: 0 0 auto;
+      padding: 8px 11px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--bg-soft);
+      border: 2px dashed var(--border-blue);
+      border-radius: 14px;
+      color: var(--text-sub);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 37, 64, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--bg-main);
+      border: 2px solid var(--border-blue);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-box.modal-sm {
+      max-width: 420px;
+    }
+
+    .modal-lyrics-text {
+      white-space: pre-line;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border-blue-soft);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 14px;
+      color: var(--text-main);
+      margin-top: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .player-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--bg-main);
+      border-top: 2px solid var(--border-blue);
+      box-shadow: 0 -4px 18px rgba(13, 116, 231, 0.12);
+      padding: 10px 20px;
+    }
+
+    .player-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 200px;
+      max-width: 300px;
+    }
+
+    .now-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-blue);
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--primary);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .now-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .now-meta {
+      min-width: 0;
+    }
+
+    .now-title {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .now-artist {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 260px;
+      max-width: 760px;
+    }
+
+    .track-nav-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .audio-wrap {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .audio-wrap audio {
+      width: 100%;
+      height: 38px;
+    }
+
+    @media (max-width: 768px) {
+      .form-grid,
+      .file-buttons-row {
+        grid-template-columns: 1fr;
+      }
+      .search-box {
+        min-width: 100%;
+      }
+      .player-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .now-playing {
+        max-width: 100%;
+      }
+      .player-center {
+        max-width: 100%;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#home" class="brand" id="brandHome" title="Về trang chủ SkySound">
+        <div class="brand-logo">♪</div>
+        <div class="brand-text">
+          <h1>SkySound <span style="display:inline; font-size:13px; color:var(--text-sub); font-weight:700;">v1.0</span></h1>
+          <span>Nền trắng viền xanh • Chỉ nhận nhạc .WAV</span>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-outline" id="homeBtn">
+          🏠 Trang chủ
+        </button>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Tìm tên bài hát, nghệ sĩ..." />
+        </div>
+        <button type="button" class="btn btn-primary" id="toggleUploadBtn">
+          + Thêm nhạc (.WAV)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-banner">
+      <div class="status-left">
+        <span class="dot" id="dbDot"></span>
+        <span id="dbStatusText">Đang kết nối tới Firebase Realtime Database...</span>
+      </div>
+      <div class="note-small">
+        SkySound 1.0 • Định dạng hỗ trợ: <strong>.WAV</strong> (tối đa <strong>80 MB</strong>)
+      </div>
+    </div>
+
+    <section class="upload-panel" id="uploadPanel" aria-label="Giao diện thêm nhạc">
+      <div class="panel-header">
+        <h2>Đăng bài hát mới (.WAV) lên SkySound 1.0</h2>
+        <button type="button" class="close-btn" id="closeUploadBtn">Đóng</button>
+      </div>
+
+      <form id="uploadForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group full">
+            <div class="nct-helper-box">
+              <div class="nct-helper-text">
+                <strong>Nguồn Nhaccuatui:</strong> Nhấp vào link
+                <a href="https://www.nhaccuatui.com/" target="_blank" rel="noopener noreferrer">https://www.nhaccuatui.com/</a>
+                để tìm &amp; tải nhạc về máy, sau đó tự dùng công cụ của bạn chuyển sang file <strong>.WAV</strong> rồi bấm <strong>🎵 Thêm nhạc</strong> bên dưới.
+              </div>
+              <a
+                href="https://www.nhaccuatui.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline"
+              >
+                🌐 Mở Nhaccuatui
+              </a>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="artistInput">
+              Tên nghệ sĩ <span class="req">*</span>
+            </label>
+            <input
+              type="text"
+              id="artistInput"
+              placeholder="Ví dụ: Sơn Tùng M-TP, Đen, IU..."
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="songTitleInput">
+              Tên bài hát <span class="req">*</span>
+            </label>
+            <input
+              type="text"
+              id="songTitleInput"
+              placeholder="Ví dụ: Bình Yên Những Phút Giây"
+              required
+            />
+          </div>
+
+          <div class="form-group full">
+            <div class="file-buttons-row">
+              <div class="picker-box">
+                <div class="picker-top">
+                  <span class="picker-title">Ảnh bìa bài hát</span>
+                  <button type="button" class="btn btn-outline" id="addImageBtn">
+                    🖼 Thêm ảnh
+                  </button>
+                  <input
+                    type="file"
+                    id="imageFileInput"
+                    accept="image/*"
+                    hidden
+                  />
+                </div>
+                <div class="picker-meta" id="imageFileInfo">
+                  Chưa chọn ảnh (nếu bỏ qua sẽ dùng ảnh mặc định SkySound)
+                </div>
+                <div class="cover-preview-wrap">
+                  <img id="coverPreview" class="cover-preview" alt="Xem trước ảnh bìa" />
+                </div>
+              </div>
+
+              <div class="picker-box">
+                <div class="picker-top">
+                  <span class="picker-title">File nhạc (.WAV only) <span class="req">*</span></span>
+                  <button type="button" class="btn btn-outline" id="addWavBtn">
+                    🎵 Thêm nhạc
+                  </button>
+                  <input
+                    type="file"
+                    id="wavFileInput"
+                    accept=".wav,audio/wav,audio/wave,audio/x-wav"
+                    hidden
+                  />
+                </div>
+                <div class="picker-meta" id="wavFileInfo">
+                  Chỉ chấp nhận file <strong>.wav</strong> (tối đa <strong>80 MB</strong>). Các định dạng khác như .mp3, .flac, .m4a sẽ bị từ chối.
+                </div>
+                <audio id="wavPreviewAudio" class="wav-preview-audio" controls></audio>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label class="field-label" for="lyricsInput">
+              Lời bài hát
+            </label>
+            <textarea
+              id="lyricsInput"
+              placeholder="Nhập lời bài hát tại đây..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div id="uploadAlert" class="alert-box" style="margin-top: 16px;"></div>
+
+        <div class="publish-bar">
+          <p class="note-small">
+            Khi bấm <strong>Đăng lên</strong>, thông tin bài hát được lưu lên Firebase Realtime Database để mọi máy đều thấy, còn file .WAV được lưu vào bộ nhớ trình duyệt (IndexedDB) nên tắt tab hay bấm <strong>Go Live</strong> lại vẫn nghe được.
+          </p>
+          <button type="submit" class="btn btn-primary" id="publishBtn">
+            🚀 Đăng lên
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section id="homeSection">
+      <div class="section-head">
+        <h2>Danh sách nhạc SkySound</h2>
+        <span class="count-pill" id="songCountBadge">0 bài hát</span>
+      </div>
+      <div class="song-grid" id="songGrid">
+        <div class="empty-state">Đang tải danh sách bài hát...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal nhập mã mở giao diện Thêm nhạc -->
+  <div class="modal-backdrop" id="uploadAuthModal" role="dialog" aria-modal="true" aria-labelledby="uploadAuthTitle">
+    <div class="modal-box modal-sm">
+      <div class="panel-header" style="margin-bottom: 12px;">
+        <h3 id="uploadAuthTitle" style="font-size: 18px; color: var(--primary);">Mở khóa Thêm nhạc</h3>
+        <button type="button" class="close-btn" id="closeUploadAuthBtn">Đóng</button>
+      </div>
+      <p style="font-size: 14px; color: var(--text-main); margin-bottom: 12px;">
+        Nhập mã xác nhận để mở giao diện thêm nhạc mới lên SkySound.
+      </p>
+      <div class="form-group">
+        <label class="field-label" for="uploadCodeInput">
+          Mã thêm nhạc <span class="req">*</span>
+        </label>
+        <input
+          type="password"
+          id="uploadCodeInput"
+          placeholder="Nhập mã thêm nhạc..."
+          autocomplete="off"
+        />
+      </div>
+      <div id="uploadAuthAlert" class="alert-box alert-error" style="margin-top: 12px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="cancelUploadAuthBtn">Hủy</button>
+        <button type="button" class="btn btn-primary" id="confirmUploadAuthBtn">🔓 Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal xem đầy đủ lời bài hát -->
+  <div class="modal-backdrop" id="lyricsModal" role="dialog" aria-modal="true" aria-labelledby="modalSongTitle">
+    <div class="modal-box">
+      <div class="panel-header" style="margin-bottom: 8px;">
+        <div>
+          <h3 id="modalSongTitle" style="font-size: 18px; color: var(--primary);"></h3>
+          <div id="modalSongArtist" style="font-size: 13.5px; color: var(--text-sub); font-weight: 600;"></div>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn">Đóng</button>
+      </div>
+      <div class="modal-lyrics-text" id="modalLyricsContent"></div>
+    </div>
+  </div>
+
+  <!-- Modal nhập mã xác nhận xóa bài hát -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-box modal-sm">
+      <div class="panel-header" style="margin-bottom: 12px;">
+        <h3 id="deleteModalTitle" style="font-size: 18px; color: var(--danger);">Xóa bài hát</h3>
+        <button type="button" class="close-btn" id="closeDeleteModalBtn">Đóng</button>
+      </div>
+      <p id="deleteTargetText" style="font-size: 14px; color: var(--text-main); margin-bottom: 12px;"></p>
+      <div class="form-group">
+        <label class="field-label" for="deleteCodeInput">
+          Nhập mã xóa nhạc <span class="req">*</span>
+        </label>
+        <input
+          type="password"
+          id="deleteCodeInput"
+          placeholder="Nhập mã xác nhận để xóa..."
+          autocomplete="off"
+        />
+      </div>
+      <div id="deleteAlert" class="alert-box alert-error" style="margin-top: 12px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="cancelDeleteBtn">Hủy</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">🗑 Xác nhận xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="player-bar">
+    <div class="player-inner">
+      <div class="now-playing">
+        <div class="now-thumb" id="playerThumb">♪</div>
+        <div class="now-meta">
+          <div class="now-title" id="playerTitle">Chưa phát bài hát nào</div>
+          <div class="now-artist" id="playerArtist">Chọn một bài .WAV để nghe</div>
+        </div>
+      </div>
+
+      <div class="player-center">
+        <button type="button" class="btn btn-outline track-nav-btn" id="prevSongBtn" title="Quay lại bài trước">
+          ⏮ Bài trước
+        </button>
+        <div class="audio-wrap">
+          <audio id="mainAudioPlayer" controls preload="metadata"></audio>
+        </div>
+        <button type="button" class="btn btn-outline track-nav-btn" id="nextSongBtn" title="Chuyển sang bài tiếp theo">
+          ⏭ Bài tiếp
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      push,
+      remove,
+      onValue,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_DB_URL = "https://sky-sound-bb27d-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const SONGS_PATH = "skysound_songs";
+    const MAX_WAV_BYTES = 80 * 1024 * 1024; // 80 MB
+    const SECRET_CODE = "th3mnh@(";
+
+    const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
+    const db = getDatabase(app);
+    const songsRef = ref(db, SONGS_PATH);
+
+    const IDB_NAME = "SkySoundWavCacheDB";
+    const IDB_STORE = "wavFiles";
+
+    function openWavDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(IDB_NAME, 1);
+        request.onupgradeneeded = () => {
+          const database = request.result;
+          if (!database.objectStoreNames.contains(IDB_STORE)) {
+            database.createObjectStore(IDB_STORE);
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveWavBlobToCache(songId, fileBlob) {
+      const database = await openWavDb();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(fileBlob, songId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getWavBlobFromCache(songId) {
+      const database = await openWavDb();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(songId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function removeWavBlobFromCache(songId) {
+      const database = await openWavDb();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(songId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    const brandHome = document.getElementById("brandHome");
+    const homeBtn = document.getElementById("homeBtn");
+    const toggleUploadBtn = document.getElementById("toggleUploadBtn");
+    const closeUploadBtn = document.getElementById("closeUploadBtn");
+    const uploadPanel = document.getElementById("uploadPanel");
+    const uploadForm = document.getElementById("uploadForm");
+    const artistInput = document.getElementById("artistInput");
+    const songTitleInput = document.getElementById("songTitleInput");
+    const lyricsInput = document.getElementById("lyricsInput");
+
+    const uploadAuthModal = document.getElementById("uploadAuthModal");
+    const closeUploadAuthBtn = document.getElementById("closeUploadAuthBtn");
+    const cancelUploadAuthBtn = document.getElementById("cancelUploadAuthBtn");
+    const confirmUploadAuthBtn = document.getElementById("confirmUploadAuthBtn");
+    const uploadCodeInput = document.getElementById("uploadCodeInput");
+    const uploadAuthAlert = document.getElementById("uploadAuthAlert");
+
+    const addImageBtn = document.getElementById("addImageBtn");
+    const imageFileInput = document.getElementById("imageFileInput");
+    const imageFileInfo = document.getElementById("imageFileInfo");
+    const coverPreview = document.getElementById("coverPreview");
+
+    const addWavBtn = document.getElementById("addWavBtn");
+    const wavFileInput = document.getElementById("wavFileInput");
+    const wavFileInfo = document.getElementById("wavFileInfo");
+    const wavPreviewAudio = document.getElementById("wavPreviewAudio");
+
+    const uploadAlert = document.getElementById("uploadAlert");
+    const publishBtn = document.getElementById("publishBtn");
+    const searchInput = document.getElementById("searchInput");
+    const songGrid = document.getElementById("songGrid");
+    const songCountBadge = document.getElementById("songCountBadge");
+
+    const dbDot = document.getElementById("dbDot");
+    const dbStatusText = document.getElementById("dbStatusText");
+
+    const mainAudioPlayer = document.getElementById("mainAudioPlayer");
+    const playerThumb = document.getElementById("playerThumb");
+    const playerTitle = document.getElementById("playerTitle");
+    const playerArtist = document.getElementById("playerArtist");
+    const prevSongBtn = document.getElementById("prevSongBtn");
+    const nextSongBtn = document.getElementById("nextSongBtn");
+
+    const lyricsModal = document.getElementById("lyricsModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalSongTitle = document.getElementById("modalSongTitle");
+    const modalSongArtist = document.getElementById("modalSongArtist");
+    const modalLyricsContent = document.getElementById("modalLyricsContent");
+
+    const deleteModal = document.getElementById("deleteModal");
+    const closeDeleteModalBtn = document.getElementById("closeDeleteModalBtn");
+    const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    const deleteTargetText = document.getElementById("deleteTargetText");
+    const deleteCodeInput = document.getElementById("deleteCodeInput");
+    const deleteAlert = document.getElementById("deleteAlert");
+
+    let selectedCoverDataUrl = "";
+    let selectedWavFile = null;
+    let selectedWavObjectUrl = "";
+    let allSongs = [];
+    let currentPlayingId = null;
+    let pendingDeleteSong = null;
+    const localAudioUrls = new Map();
+
+    function goHome(e) {
+      if (e) e.preventDefault();
+      uploadPanel.classList.remove("active");
+      lyricsModal.classList.remove("open");
+      closeUploadAuthModal();
+      closeDeleteModal();
+      clearAlert();
+      searchInput.value = "";
+      renderSongs();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    brandHome.addEventListener("click", goHome);
+    homeBtn.addEventListener("click", goHome);
+
+    function showAlert(message, type = "error") {
+      uploadAlert.textContent = message;
+      uploadAlert.className = `alert-box show alert-${type}`;
+    }
+
+    function clearAlert() {
+      uploadAlert.textContent = "";
+      uploadAlert.className = "alert-box";
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+      const kb = bytes / 1024;
+      if (kb < 1024) return `${kb.toFixed(1)} KB`;
+      const mb = kb / 1024;
+      return `${mb.toFixed(2)} MB`;
+    }
+
+    function isStrictlyWavFile(file) {
+      if (!file) return false;
+      const fileName = (file.name || "").toLowerCase();
+      const mimeType = (file.type || "").toLowerCase();
+      const validMime =
+        mimeType === "audio/wav" ||
+        mimeType === "audio/wave" ||
+        mimeType === "audio/x-wav" ||
+        mimeType === "audio/vnd.wave";
+      const validExt = fileName.endsWith(".wav");
+      return validExt && (validMime || mimeType === "");
+    }
+
+    function compressImageToDataUrl(file, maxSize = 360, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height >= width && height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Mã bảo vệ nút + Thêm nhạc (.WAV)
+    function openUploadAuthModal() {
+      uploadCodeInput.value = "";
+      uploadAuthAlert.textContent = "";
+      uploadAuthAlert.classList.remove("show");
+      uploadAuthModal.classList.add("open");
+      setTimeout(() => uploadCodeInput.focus(), 40);
+    }
+
+    function closeUploadAuthModal() {
+      uploadCodeInput.value = "";
+      uploadAuthAlert.textContent = "";
+      uploadAuthAlert.classList.remove("show");
+      uploadAuthModal.classList.remove("open");
+    }
+
+    function handleConfirmUploadAuth() {
+      if (uploadCodeInput.value !== SECRET_CODE) {
+        uploadAuthAlert.textContent = "Sai mã thêm nhạc! Vui lòng nhập chính xác mã để mở giao diện thêm nhạc.";
+        uploadAuthAlert.classList.add("show");
+        uploadCodeInput.focus();
+        uploadCodeInput.select();
+        return;
+      }
+
+      closeUploadAuthModal();
+      uploadPanel.classList.add("active");
+      setTimeout(() => artistInput.focus(), 40);
+    }
+
+    toggleUploadBtn.addEventListener("click", () => {
+      if (uploadPanel.classList.contains("active")) {
+        uploadPanel.classList.remove("active");
+        clearAlert();
+      } else {
+        openUploadAuthModal();
+      }
+    });
+
+    closeUploadAuthBtn.addEventListener("click", closeUploadAuthModal);
+    cancelUploadAuthBtn.addEventListener("click", closeUploadAuthModal);
+    confirmUploadAuthBtn.addEventListener("click", handleConfirmUploadAuth);
+
+    uploadCodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleConfirmUploadAuth();
+      }
+    });
+
+    uploadAuthModal.addEventListener("click", (e) => {
+      if (e.target === uploadAuthModal) {
+        closeUploadAuthModal();
+      }
+    });
+
+    closeUploadBtn.addEventListener("click", () => {
+      uploadPanel.classList.remove("active");
+      clearAlert();
+    });
+
+    addImageBtn.addEventListener("click", () => imageFileInput.click());
+
+    imageFileInput.addEventListener("change", async (e) => {
+      clearAlert();
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        imageFileInput.value = "";
+        showAlert("Vui lòng chọn file hình ảnh hợp lệ cho ảnh bìa.");
+        return;
+      }
+
+      try {
+        selectedCoverDataUrl = await compressImageToDataUrl(file);
+        coverPreview.src = selectedCoverDataUrl;
+        coverPreview.classList.add("show");
+        imageFileInfo.textContent = `${file.name} (${formatFileSize(file.size)})`;
+      } catch {
+        showAlert("Không thể đọc file ảnh này, vui lòng thử ảnh khác.");
+      }
+    });
+
+    addWavBtn.addEventListener("click", () => wavFileInput.click());
+
+    wavFileInput.addEventListener("change", (e) => {
+      clearAlert();
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (!isStrictlyWavFile(file)) {
+        wavFileInput.value = "";
+        selectedWavFile = null;
+        if (selectedWavObjectUrl) {
+          URL.revokeObjectURL(selectedWavObjectUrl);
+          selectedWavObjectUrl = "";
+        }
+        wavPreviewAudio.classList.remove("show");
+        wavPreviewAudio.removeAttribute("src");
+        wavFileInfo.innerHTML = `<span style="color: var(--danger); font-weight: 700;">Từ chối file "${file.name}"! SkySound chỉ cho phép thêm nhạc định dạng .WAV.</span>`;
+        showAlert("Chỉ được phép chọn file nhạc định dạng .WAV (các file khác như .mp3, .flac, .m4a... không được chấp nhận).");
+        return;
+      }
+
+      if (file.size > MAX_WAV_BYTES) {
+        wavFileInput.value = "";
+        selectedWavFile = null;
+        showAlert(`File .WAV vượt quá giới hạn tối đa ${formatFileSize(MAX_WAV_BYTES)}.`);
+        return;
+      }
+
+      if (selectedWavObjectUrl) {
+        URL.revokeObjectURL(selectedWavObjectUrl);
+      }
+      selectedWavFile = file;
+      selectedWavObjectUrl = URL.createObjectURL(file);
+      wavPreviewAudio.src = selectedWavObjectUrl;
+      wavPreviewAudio.classList.add("show");
+      wavFileInfo.innerHTML = `Đã chọn: <strong>${file.name}</strong> (${formatFileSize(file.size)}) • Định dạng .WAV hợp lệ`;
+    });
+
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+
+      const artist = artistInput.value.trim();
+      const title = songTitleInput.value.trim();
+      const lyrics = lyricsInput.value.trim();
+
+      if (!artist) {
+        showAlert("Vui lòng nhập tên nghệ sĩ.");
+        artistInput.focus();
+        return;
+      }
+
+      if (!title) {
+        showAlert("Vui lòng nhập tên bài hát.");
+        songTitleInput.focus();
+        return;
+      }
+
+      if (!selectedWavFile || !isStrictlyWavFile(selectedWavFile)) {
+        showAlert("Vui lòng bấm 'Thêm nhạc' và chọn đúng file định dạng .WAV trước khi đăng.");
+        return;
+      }
+
+      publishBtn.disabled = true;
+      publishBtn.textContent = "Đang đăng lên...";
+
+      try {
+        const payload = {
+          artist,
+          title,
+          lyrics: lyrics || "Chưa có lời bài hát.",
+          coverDataUrl: selectedCoverDataUrl || "",
+          wavFileName: selectedWavFile.name,
+          wavFileSize: selectedWavFile.size,
+          createdAt: Date.now(),
+          serverTime: serverTimestamp()
+        };
+
+        const newSongRef = await push(songsRef, payload);
+
+        if (newSongRef.key) {
+          try {
+            await saveWavBlobToCache(newSongRef.key, selectedWavFile);
+          } catch (cacheErr) {
+            console.warn("Không lưu được cache IndexedDB:", cacheErr);
+          }
+          if (selectedWavObjectUrl) {
+            localAudioUrls.set(newSongRef.key, selectedWavObjectUrl);
+            selectedWavObjectUrl = "";
+          }
+        }
+
+        showAlert(`Đã đăng bài hát "${title}" lên SkySound 1.0 thành công!`, "success");
+
+        uploadForm.reset();
+        selectedCoverDataUrl = "";
+        selectedWavFile = null;
+        imageFileInput.value = "";
+        wavFileInput.value = "";
+        coverPreview.src = "";
+        coverPreview.classList.remove("show");
+        wavPreviewAudio.removeAttribute("src");
+        wavPreviewAudio.classList.remove("show");
+        imageFileInfo.textContent = "Chưa chọn ảnh (nếu bỏ qua sẽ dùng ảnh mặc định SkySound)";
+        wavFileInfo.innerHTML = 'Chỉ chấp nhận file <strong>.wav</strong> (tối đa <strong>80 MB</strong>). Các định dạng khác như .mp3, .flac, .m4a sẽ bị từ chối.';
+      } catch (err) {
+        console.error(err);
+        showAlert("Không thể đăng bài hát lên Firebase. Hãy kiểm tra kết nối mạng hoặc quyền ghi (Rules) của Firebase Realtime Database.");
+      } finally {
+        publishBtn.disabled = false;
+        publishBtn.textContent = "🚀 Đăng lên";
+      }
+    });
+
+    onValue(
+      songsRef,
+      (snapshot) => {
+        dbDot.className = "dot live";
+        dbStatusText.textContent = `Đã kết nối Realtime Database (${FIREBASE_DB_URL}) — tự động đồng bộ mọi máy.`;
+
+        const list = [];
+        snapshot.forEach((child) => {
+          list.push({
+            id: child.key,
+            ...child.val()
+          });
+        });
+
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        allSongs = list;
+        renderSongs();
+      },
+      (error) => {
+        console.error(error);
+        dbDot.className = "dot error";
+        dbStatusText.textContent = "Lỗi kết nối Firebase Realtime Database. Kiểm tra Rules hoặc URL database.";
+        songGrid.innerHTML = `<div class="empty-state">Không thể tải danh sách bài hát từ Firebase.</div>`;
+      }
+    );
+
+    async function resolvePlayableSrc(song) {
+      let playableSrc = localAudioUrls.get(song.id) || "";
+      if (!playableSrc) {
+        try {
+          const cachedBlob = await getWavBlobFromCache(song.id);
+          if (cachedBlob) {
+            playableSrc = URL.createObjectURL(cachedBlob);
+            localAudioUrls.set(song.id, playableSrc);
+          }
+        } catch (err) {
+          console.warn("Lỗi đọc cache IndexedDB:", err);
+        }
+      }
+      return playableSrc;
+    }
+
+    async function playSong(song, { silentIfMissing = false } = {}) {
+      const playableSrc = await resolvePlayableSrc(song);
+
+      if (!playableSrc) {
+        if (!silentIfMissing) {
+          alert(
+            `Bài "${song.title}" (${song.wavFileName || "file.wav"}, ${formatFileSize(song.wavFileSize || 0)}) đã đồng bộ từ Firebase.\n\nNhưng file .WAV này chỉ có sẵn âm thanh trên chính máy đã tải nó lên ban đầu. Máy hiện tại chưa có sẵn dữ liệu của file này.`
+          );
+        }
+        return false;
+      }
+
+      currentPlayingId = song.id;
+      mainAudioPlayer.src = playableSrc;
+      mainAudioPlayer.play().catch(() => {});
+
+      playerTitle.textContent = song.title;
+      playerArtist.textContent = `${song.artist} • ${song.wavFileName || ".wav"}`;
+
+      if (song.coverDataUrl) {
+        playerThumb.innerHTML = `<img src="${song.coverDataUrl}" alt="${escapeHtml(song.title)}" />`;
+      } else {
+        playerThumb.textContent = "♪";
+      }
+
+      renderSongs();
+      return true;
+    }
+
+    async function stepTrack(direction) {
+      if (allSongs.length === 0) return;
+      const currentIdx = allSongs.findIndex((s) => s.id === currentPlayingId);
+      const startIdx = currentIdx >= 0 ? currentIdx : (direction > 0 ? -1 : 0);
+
+      for (let step = 1; step <= allSongs.length; step++) {
+        const nextIdx = (startIdx + direction * step + allSongs.length) % allSongs.length;
+        const candidate = allSongs[nextIdx];
+        const played = await playSong(candidate, { silentIfMissing: true });
+        if (played) return;
+      }
+
+      alert("Không có bài hát nào trong danh sách có sẵn file .WAV trên máy này để chuyển.");
+    }
+
+    prevSongBtn.addEventListener("click", () => stepTrack(-1));
+    nextSongBtn.addEventListener("click", () => stepTrack(1));
+    mainAudioPlayer.addEventListener("ended", () => stepTrack(1));
+
+    function openLyricsModal(song) {
+      modalSongTitle.textContent = song.title;
+      modalSongArtist.textContent = `Nghệ sĩ: ${song.artist}`;
+      modalLyricsContent.textContent = song.lyrics || "Chưa có lời bài hát.";
+      lyricsModal.classList.add("open");
+    }
+
+    closeModalBtn.addEventListener("click", () => {
+      lyricsModal.classList.remove("open");
+    });
+
+    lyricsModal.addEventListener("click", (e) => {
+      if (e.target === lyricsModal) {
+        lyricsModal.classList.remove("open");
+      }
+    });
+
+    function openDeleteModal(song) {
+      pendingDeleteSong = song;
+      deleteTargetText.innerHTML = `Bạn đang yêu cầu xóa bài <strong>${escapeHtml(song.title)}</strong> (${escapeHtml(song.artist)}) khỏi SkySound.`;
+      deleteCodeInput.value = "";
+      deleteAlert.textContent = "";
+      deleteAlert.classList.remove("show");
+      deleteModal.classList.add("open");
+      setTimeout(() => deleteCodeInput.focus(), 40);
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteSong = null;
+      deleteCodeInput.value = "";
+      deleteAlert.textContent = "";
+      deleteAlert.classList.remove("show");
+      deleteModal.classList.remove("open");
+    }
+
+    async function handleConfirmDelete() {
+      if (!pendingDeleteSong) return;
+
+      const enteredCode = deleteCodeInput.value;
+      if (enteredCode !== SECRET_CODE) {
+        deleteAlert.textContent = "Sai mã xóa nhạc! Vui lòng nhập chính xác mã để xóa bài hát.";
+        deleteAlert.classList.add("show");
+        deleteCodeInput.focus();
+        deleteCodeInput.select();
+        return;
+      }
+
+      const targetSong = pendingDeleteSong;
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.textContent = "Đang xóa...";
+
+      try {
+        await remove(ref(db, `${SONGS_PATH}/${targetSong.id}`));
+
+        const cachedUrl = localAudioUrls.get(targetSong.id);
+        if (cachedUrl) {
+          URL.revokeObjectURL(cachedUrl);
+          localAudioUrls.delete(targetSong.id);
+        }
+        try {
+          await removeWavBlobFromCache(targetSong.id);
+        } catch (err) {
+          console.warn("Không xóa được cache IndexedDB:", err);
+        }
+
+        if (currentPlayingId === targetSong.id) {
+          currentPlayingId = null;
+          mainAudioPlayer.pause();
+          mainAudioPlayer.removeAttribute("src");
+          mainAudioPlayer.load();
+          playerThumb.textContent = "♪";
+          playerTitle.textContent = "Chưa phát bài hát nào";
+          playerArtist.textContent = "Chọn một bài .WAV để nghe";
+        }
+
+        closeDeleteModal();
+      } catch (err) {
+        console.error(err);
+        deleteAlert.textContent = "Không thể xóa bài hát trên Firebase. Hãy kiểm tra kết nối mạng hoặc quyền ghi (Rules).";
+        deleteAlert.classList.add("show");
+      } finally {
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.textContent = "🗑 Xác nhận xóa";
+      }
+    }
+
+    closeDeleteModalBtn.addEventListener("click", closeDeleteModal);
+    cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+    confirmDeleteBtn.addEventListener("click", handleConfirmDelete);
+
+    deleteCodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleConfirmDelete();
+      }
+    });
+
+    deleteModal.addEventListener("click", (e) => {
+      if (e.target === deleteModal) {
+        closeDeleteModal();
+      }
+    });
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderSongs() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allSongs.filter((s) => {
+        const t = (s.title || "").toLowerCase();
+        const a = (s.artist || "").toLowerCase();
+        return !q || t.includes(q) || a.includes(q);
+      });
+
+      songCountBadge.textContent = `${filtered.length} bài hát`;
+      songGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        songGrid.innerHTML = `<div class="empty-state">Chưa có bài hát nào phù hợp. Hãy bấm <strong>+ Thêm nhạc (.WAV)</strong> để đăng bài đầu tiên!</div>`;
+        return;
+      }
+
+      filtered.forEach((song) => {
+        const card = document.createElement("article");
+        card.className = `song-card ${currentPlayingId === song.id ? "playing" : ""}`;
+
+        const thumbHtml = song.coverDataUrl
+          ? `<div class="song-thumb"><img src="${song.coverDataUrl}" alt="${escapeHtml(song.title)}" /></div>`
+          : `<div class="song-thumb">♪</div>`;
+
+        const sizeLabel = song.wavFileSize ? ` • ${formatFileSize(song.wavFileSize)}` : "";
+
+        card.innerHTML = `
+          <div>
+            <div class="song-top">
+              ${thumbHtml}
+              <div class="song-info">
+                <div class="song-title" title="${escapeHtml(song.title)}">${escapeHtml(song.title)}</div>
+                <div class="song-artist" title="${escapeHtml(song.artist)}">${escapeHtml(song.artist)}</div>
+                <span class="song-badge">WAV${sizeLabel}</span>
+              </div>
+            </div>
+            <div class="song-lyrics-preview" style="margin-top: 10px;">${escapeHtml(song.lyrics || "Chưa có lời bài hát.")}</div>
+          </div>
+          <div class="song-actions">
+            <button type="button" class="btn btn-primary play-song-btn">▶ Phát</button>
+            <button type="button" class="btn btn-outline view-lyrics-btn">Lời nhạc</button>
+            <button type="button" class="btn btn-danger-outline delete-song-btn" title="Xóa bài hát">🗑 Xóa</button>
+          </div>
+        `;
+
+        card.querySelector(".play-song-btn").addEventListener("click", () => playSong(song));
+        card.querySelector(".view-lyrics-btn").addEventListener("click", () => openLyricsModal(song));
+        card.querySelector(".delete-song-btn").addEventListener("click", () => openDeleteModal(song));
+
+        songGrid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", renderSongs);
+  </script>
+</body>
+</html>
