@@ -856,8 +856,8 @@
         <span class="dot" id="dbDot"></span>
         <span id="dbStatusText">Đang kết nối tới Firebase Realtime Database...</span>
       </div>
-      <div class="note-small">
-        SkySound 1.0 • Định dạng hỗ trợ: <strong>.WAV</strong> (tối đa <strong>80 MB</strong>)
+      <div class="note-small" id="keyStatusBanner">
+        API Key: Đang kiểm tra...
       </div>
     </div>
 
@@ -990,24 +990,24 @@
     </section>
   </main>
 
-  <!-- Modal nhập mã mở giao diện Thêm nhạc -->
+  <!-- Modal nhập API key mở giao diện Thêm nhạc -->
   <div class="modal-backdrop" id="uploadAuthModal" role="dialog" aria-modal="true" aria-labelledby="uploadAuthTitle">
     <div class="modal-box modal-sm">
       <div class="panel-header" style="margin-bottom: 12px;">
-        <h3 id="uploadAuthTitle" style="font-size: 18px; color: var(--primary);">Mở khóa Thêm nhạc</h3>
+        <h3 id="uploadAuthTitle" style="font-size: 18px; color: var(--primary);">Xác thực API Key Thêm nhạc</h3>
         <button type="button" class="close-btn" id="closeUploadAuthBtn">Đóng</button>
       </div>
       <p style="font-size: 14px; color: var(--text-main); margin-bottom: 12px;">
-        Nhập mã xác nhận để mở giao diện thêm nhạc mới lên SkySound.
+        Nhập API Key đã lưu từ trang quản lý key (<code>nsak-401-...</code>) để mở giao diện thêm nhạc.
       </p>
       <div class="form-group">
         <label class="field-label" for="uploadCodeInput">
-          Mã thêm nhạc <span class="req">*</span>
+          API Key <span class="req">*</span>
         </label>
         <input
           type="password"
           id="uploadCodeInput"
-          placeholder="Nhập mã thêm nhạc..."
+          placeholder="Nhập API Key (nsak-401-...)..."
           autocomplete="off"
         />
       </div>
@@ -1033,7 +1033,7 @@
     </div>
   </div>
 
-  <!-- Modal nhập mã xác nhận xóa bài hát -->
+  <!-- Modal nhập API key xác nhận xóa bài hát -->
   <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="modal-box modal-sm">
       <div class="panel-header" style="margin-bottom: 12px;">
@@ -1043,12 +1043,12 @@
       <p id="deleteTargetText" style="font-size: 14px; color: var(--text-main); margin-bottom: 12px;"></p>
       <div class="form-group">
         <label class="field-label" for="deleteCodeInput">
-          Nhập mã xóa nhạc <span class="req">*</span>
+          Nhập API Key để xóa nhạc <span class="req">*</span>
         </label>
         <input
           type="password"
           id="deleteCodeInput"
-          placeholder="Nhập mã xác nhận để xóa..."
+          placeholder="Nhập API Key (nsak-401-...)..."
           autocomplete="off"
         />
       </div>
@@ -1098,7 +1098,64 @@
     const FIREBASE_DB_URL = "https://sky-sound-bb27d-default-rtdb.asia-southeast1.firebasedatabase.app";
     const SONGS_PATH = "skysound_songs";
     const MAX_WAV_BYTES = 80 * 1024 * 1024; // 80 MB
-    const SECRET_CODE = "th3mnh@(";
+
+    // Đồng bộ với getkey.html
+    const STORAGE_KEYS = "custom_api_keys_v1";
+    const STORAGE_ACTIVE = "custom_active_api_key_id_v1";
+    const API_KEY_PATTERN = /^nsak-401-[A-Za-z0-9]{10,15}$/;
+
+    function getStoredApiKeys() {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS)) || [];
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function getActiveApiKeyRecord() {
+      const list = getStoredApiKeys();
+      const activeId = localStorage.getItem(STORAGE_ACTIVE);
+      return list.find((item) => item && item.id === activeId) || list[0] || null;
+    }
+
+    function verifyApiKeyInput(enteredKey) {
+      const trimmed = (enteredKey || "").trim();
+      const list = getStoredApiKeys();
+      const activeRecord = getActiveApiKeyRecord();
+
+      if (!trimmed) {
+        return { ok: false, reason: "Vui lòng nhập API Key trước khi xác nhận." };
+      }
+
+      if (!API_KEY_PATTERN.test(trimmed)) {
+        return { ok: false, reason: "API Key không đúng định dạng nsak-401-... (10–15 ký tự đuôi)." };
+      }
+
+      if (list.length === 0) {
+        return {
+          ok: false,
+          reason: "Chưa có API Key nào được lưu trên trình duyệt này. Hãy tạo và lưu key trong getkey.html trước."
+        };
+      }
+
+      const matched = list.find((item) => item && item.secret === trimmed);
+      if (!matched) {
+        return {
+          ok: false,
+          reason: "API Key không khớp với key đã lưu trên trình duyệt này."
+        };
+      }
+
+      if (activeRecord && matched.id !== activeRecord.id) {
+        return {
+          ok: false,
+          reason: `Key này chưa được kích hoạt (đang kích hoạt: "${activeRecord.label}").`
+        };
+      }
+
+      return { ok: true, record: matched };
+    }
 
     const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
     const db = getDatabase(app);
@@ -1186,6 +1243,7 @@
 
     const dbDot = document.getElementById("dbDot");
     const dbStatusText = document.getElementById("dbStatusText");
+    const keyStatusBanner = document.getElementById("keyStatusBanner");
 
     const mainAudioPlayer = document.getElementById("mainAudioPlayer");
     const playerThumb = document.getElementById("playerThumb");
@@ -1215,6 +1273,18 @@
     let currentPlayingId = null;
     let pendingDeleteSong = null;
     const localAudioUrls = new Map();
+
+    function refreshKeyBanner() {
+      const active = getActiveApiKeyRecord();
+      if (active) {
+        keyStatusBanner.innerHTML = `API Key kích hoạt: <strong>${escapeHtml(active.label)}</strong> (.WAV tối đa <strong>80 MB</strong>)`;
+      } else {
+        keyStatusBanner.innerHTML = `API Key: <strong>Chưa có key</strong> trong trình duyệt (.WAV tối đa <strong>80 MB</strong>)`;
+      }
+    }
+
+    refreshKeyBanner();
+    window.addEventListener("storage", refreshKeyBanner);
 
     function goHome(e) {
       if (e) e.preventDefault();
@@ -1291,8 +1361,9 @@
       });
     }
 
-    // Mã bảo vệ nút + Thêm nhạc (.WAV)
+    // Xác thực API Key khi mở giao diện + Thêm nhạc (.WAV)
     function openUploadAuthModal() {
+      refreshKeyBanner();
       uploadCodeInput.value = "";
       uploadAuthAlert.textContent = "";
       uploadAuthAlert.classList.remove("show");
@@ -1308,8 +1379,9 @@
     }
 
     function handleConfirmUploadAuth() {
-      if (uploadCodeInput.value !== SECRET_CODE) {
-        uploadAuthAlert.textContent = "Sai mã thêm nhạc! Vui lòng nhập chính xác mã để mở giao diện thêm nhạc.";
+      const check = verifyApiKeyInput(uploadCodeInput.value);
+      if (!check.ok) {
+        uploadAuthAlert.textContent = check.reason;
         uploadAuthAlert.classList.add("show");
         uploadCodeInput.focus();
         uploadCodeInput.select();
@@ -1597,6 +1669,7 @@
     });
 
     function openDeleteModal(song) {
+      refreshKeyBanner();
       pendingDeleteSong = song;
       deleteTargetText.innerHTML = `Bạn đang yêu cầu xóa bài <strong>${escapeHtml(song.title)}</strong> (${escapeHtml(song.artist)}) khỏi SkySound.`;
       deleteCodeInput.value = "";
@@ -1617,9 +1690,9 @@
     async function handleConfirmDelete() {
       if (!pendingDeleteSong) return;
 
-      const enteredCode = deleteCodeInput.value;
-      if (enteredCode !== SECRET_CODE) {
-        deleteAlert.textContent = "Sai mã xóa nhạc! Vui lòng nhập chính xác mã để xóa bài hát.";
+      const check = verifyApiKeyInput(deleteCodeInput.value);
+      if (!check.ok) {
+        deleteAlert.textContent = check.reason;
         deleteAlert.classList.add("show");
         deleteCodeInput.focus();
         deleteCodeInput.select();
