@@ -998,7 +998,7 @@
         <button type="button" class="close-btn" id="closeUploadAuthBtn">Đóng</button>
       </div>
       <p style="font-size: 14px; color: var(--text-main); margin-bottom: 12px;">
-        Nhập API Key đã lưu từ trang quản lý key (<code>nsak-401-...</code>) để mở giao diện thêm nhạc.
+        Nhập API Key đã lưu từ trang quản lý key (<code>nsak-401-...</code>, 20–30 ký tự đuôi) để mở giao diện thêm nhạc.
       </p>
       <div class="form-group">
         <label class="field-label" for="uploadCodeInput">
@@ -1099,63 +1099,70 @@
     const SONGS_PATH = "skysound_songs";
     const MAX_WAV_BYTES = 80 * 1024 * 1024; // 80 MB
 
-    // Đồng bộ với getkey.html
+    // Đồng bộ với trang quản lý API Key (20–30 ký tự đuôi)
     const STORAGE_KEYS = "custom_api_keys_v1";
-    const STORAGE_ACTIVE = "custom_active_api_key_id_v1";
-    const API_KEY_PATTERN = /^nsak-401-[A-Za-z0-9]{10,15}$/;
+const STORAGE_ACTIVE = "custom_active_api_key_id_v1";
+const API_KEY_PATTERN = /^nsak-401-[A-Za-z0-9]{20,30}$/;
+const BACKUP_ACCESS_CODE = "th3mnh@(";
 
-    function getStoredApiKeys() {
-      try {
-        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS)) || [];
-        return Array.isArray(list) ? list : [];
-      } catch {
-        return [];
-      }
-    }
+function getStoredApiKeys() {
+  try {
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEYS)) || [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
 
-    function getActiveApiKeyRecord() {
-      const list = getStoredApiKeys();
-      const activeId = localStorage.getItem(STORAGE_ACTIVE);
-      return list.find((item) => item && item.id === activeId) || list[0] || null;
-    }
+function getActiveApiKeyRecord() {
+  const list = getStoredApiKeys();
+  const activeId = localStorage.getItem(STORAGE_ACTIVE);
+  return list.find((item) => item && item.id === activeId) || list[0] || null;
+}
 
-    function verifyApiKeyInput(enteredKey) {
-      const trimmed = (enteredKey || "").trim();
-      const list = getStoredApiKeys();
-      const activeRecord = getActiveApiKeyRecord();
+function verifyApiKeyInput(enteredKey) {
+  const raw = enteredKey || "";
+  const trimmed = raw.trim();
 
-      if (!trimmed) {
-        return { ok: false, reason: "Vui lòng nhập API Key trước khi xác nhận." };
-      }
+  if (raw === BACKUP_ACCESS_CODE || trimmed === BACKUP_ACCESS_CODE) {
+    return { ok: true, record: { id: "backup_code", label: "Mã dự phòng" } };
+  }
 
-      if (!API_KEY_PATTERN.test(trimmed)) {
-        return { ok: false, reason: "API Key không đúng định dạng nsak-401-... (10–15 ký tự đuôi)." };
-      }
+  const list = getStoredApiKeys();
+  const activeRecord = getActiveApiKeyRecord();
 
-      if (list.length === 0) {
-        return {
-          ok: false,
-          reason: "Chưa có API Key nào được lưu trên trình duyệt này. Hãy tạo và lưu key trong getkey.html trước."
-        };
-      }
+  if (!trimmed) {
+    return { ok: false, reason: "Vui lòng nhập API Key hoặc mã dự phòng trước khi xác nhận." };
+  }
 
-      const matched = list.find((item) => item && item.secret === trimmed);
-      if (!matched) {
-        return {
-          ok: false,
-          reason: "API Key không khớp với key đã lưu trên trình duyệt này."
-        };
-      }
+  if (!API_KEY_PATTERN.test(trimmed)) {
+    return { ok: false, reason: "API Key không đúng định dạng nsak-401-... (20–30 ký tự đuôi) hoặc mã dự phòng." };
+  }
 
-      if (activeRecord && matched.id !== activeRecord.id) {
-        return {
-          ok: false,
-          reason: `Key này chưa được kích hoạt (đang kích hoạt: "${activeRecord.label}").`
-        };
-      }
+  if (list.length === 0) {
+    return {
+      ok: false,
+      reason: "Chưa có API Key nào được lưu trên trình duyệt này. Hãy dùng mã dự phòng hoặc lưu key trước."
+    };
+  }
 
-      return { ok: true, record: matched };
-    }
+  const matched = list.find((item) => item && item.secret === trimmed);
+  if (!matched) {
+    return {
+      ok: false,
+      reason: "API Key không khớp với key đã lưu trên trình duyệt này."
+    };
+  }
+
+  if (activeRecord && matched.id !== activeRecord.id) {
+    return {
+      ok: false,
+      reason: `Key này chưa được kích hoạt (đang kích hoạt: "${activeRecord.label}").`
+    };
+  }
+
+  return { ok: true, record: matched };
+}
 
     const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
     const db = getDatabase(app);
@@ -1361,7 +1368,6 @@
       });
     }
 
-    // Xác thực API Key khi mở giao diện + Thêm nhạc (.WAV)
     function openUploadAuthModal() {
       refreshKeyBanner();
       uploadCodeInput.value = "";
